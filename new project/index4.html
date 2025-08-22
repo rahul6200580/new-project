@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeKart - Online Shopping</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .product-card:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+        .category-card:hover { transform: scale(1.05); transition: all 0.3s ease; }
+        .banner-slide { animation: slideIn 0.5s ease-in-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        .cart-badge { animation: bounce 0.5s ease-in-out; }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        
+        /* AI Features Animations */
+        .ai-recommendation { 
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            animation: aiGradient 3s ease infinite;
+        }
+        @keyframes aiGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .ai-chat-bubble {
+            animation: aiPulse 2s ease-in-out infinite;
+        }
+        @keyframes aiPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Enhanced Footer Animations */
+        .footer-slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .footer-link:hover {
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            transform: rotate(360deg) scale(1.2);
+            transition: all 0.5s ease;
+        }
+        
+        .newsletter-input:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        /* Sliding Product Recommendations */
+        .recommendations-slider {
+            overflow-x: auto;
+            scroll-behavior: smooth;
+        }
+        .recommendations-slider::-webkit-scrollbar {
+            height: 6px;
+        }
+        .recommendations-slider::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .recommendations-slider::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .recommendations-slider::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+        @keyframes slideInLeft {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* AI Loading Animation */
+        .ai-loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <!-- Top Bar -->
+        <div class="gradient-bg text-white py-2">
+            <div class="container mx-auto px-4 flex justify-between items-center text-sm">
+                <div class="flex items-center space-x-4">
+                    <span><i class="fas fa-truck"></i> Free Delivery</span>
+                    <span><i class="fas fa-shield-alt"></i> Secure Payment</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span>Download App</span>
+                    <span>Customer Care</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Header -->
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1 class="text-3xl font-bold text-blue-600">PrimeKart</h1>
+                    <span class="text-yellow-500 text-sm ml-2">Plus</span>
+                </div>
+
+                <!-- AI Enhanced Search Bar -->
+                <div class="flex-1 max-w-2xl mx-8">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="🤖 AI-powered search: Try 'best phone under 50k' or 'trending fashion'" 
+                               class="w-full px-4 py-3 border-2 border-blue-200 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <button onclick="aiSearch()" class="absolute right-12 top-2 bg-purple-600 text-white px-3 py-2 rounded-md hover:bg-purple-700 ai-recommendation">
+                            <i class="fas fa-robot"></i>
+                        </button>
+                        <button onclick="searchProducts()" class="absolute right-2 top-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <div id="aiSuggestions" class="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 hidden z-10">
+                            <!-- AI suggestions will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-6">
+                    <button onclick="toggleLogin()" class="flex items-center space-x-2 hover:text-blue-600">
+                        <i class="fas fa-user"></i>
+                        <span>Login</span>
+                    </button>
+                    <button onclick="toggleWishlist()" class="flex items-center space-x-2 hover:text-red-600 relative">
+                        <i class="fas fa-heart"></i>
+                        <span>Wishlist</span>
+                        <span id="wishlistCount" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center hidden">0</span>
+                    </button>
+                    <button onclick="toggleCart()" class="flex items-center space-x-2 hover:text-green-600 relative">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Cart</span>
+                        <span id="cartCount" class="absolute -top-2 -right-2 bg-green-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center cart-badge hidden">0</span>
+                    </button>
+                    <button onclick="toggleAdminPanel()" class="flex items-center space-x-2 hover:text-purple-600 bg-purple-100 px-3 py-2 rounded-lg">
+                        <i class="fas fa-cog"></i>
+                        <span>Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="bg-white border-t border-gray-200">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center space-x-8 py-3 overflow-x-auto">
+                    <button onclick="filterByCategory('all')" class="whitespace-nowrap hover:text-blue-600 font-medium">All Categories</button>
+                    <button onclick="filterByCategory('electronics')" class="whitespace-nowrap hover:text-blue-600">Electronics</button>
+                    <button onclick="filterByCategory('fashion')" class="whitespace-nowrap hover:text-blue-600">Fashion</button>
+                    <button onclick="filterByCategory('home')" class="whitespace-nowrap hover:text-blue-600">Home & Kitchen</button>
+                    <button onclick="filterByCategory('books')" class="whitespace-nowrap hover:text-blue-600">Books</button>
+                    <button onclick="filterByCategory('sports')" class="whitespace-nowrap hover:text-blue-600">Sports</button>
+                    <button onclick="filterByCategory('beauty')" class="whitespace-nowrap hover:text-blue-600">Beauty</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Banner Carousel -->
+    <section class="container mx-auto px-4 py-6">
+        <div class="relative bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl overflow-hidden">
+            <div id="bannerSlide" class="banner-slide p-8 text-white">
+                <h2 class="text-4xl font-bold mb-4">Big Billion Days Sale!</h2>
+                <p class="text-xl mb-6">Up to 80% off on all categories</p>
+                <button class="bg-yellow-500 text-black px-6 py-3 rounded-lg font-bold hover:bg-yellow-400">Shop Now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="container mx-auto px-4 py-8">
+        <h2 class="text-2xl font-bold mb-6">Shop by Category</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('electronics')">
+                <div class="text-3xl mb-2">📱</div>
+                <span class="text-sm font-medium">Electronics</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('fashion')">
+                <div class="text-3xl mb-2">👕</div>
+                <span class="text-sm font-medium">Fashion</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('home')">
+                <div class="text-3xl mb-2">🏠</div>
+                <span class="text-sm font-medium">Home</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('books')">
+                <div class="text-3xl mb-2">📚</div>
+                <span class="text-sm font-medium">Books</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('sports')">
+                <div class="text-3xl mb-2">⚽</div>
+                <span class="text-sm font-medium">Sports</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('beauty')">
+                <div class="text-3xl mb-2">💄</div>
+                <span class="text-sm font-medium">Beauty</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('toys')">
+                <div class="text-3xl mb-2">🧸</div>
+                <span class="text-sm font-medium">Toys</span>
+            </div>
+            <div class="category-card bg-white p-4 rounded-lg shadow-md text-center cursor-pointer" onclick="filterByCategory('grocery')">
+                <div class="text-3xl mb-2">🛒</div>
+                <span class="text-sm font-medium">Grocery</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Recommendations Slider -->
+    <section class="container mx-auto px-4 py-8">
+        <div class="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl p-6 mb-8 slide-in-left">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold text-purple-800">🤖 AI Recommendations for You</h2>
+                <button onclick="refreshAIRecommendations()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 ai-recommendation">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div id="aiRecommendations" class="recommendations-slider flex space-x-4 pb-4">
+                <!-- AI recommended products will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">All Products</h2>
+            <div class="flex items-center space-x-4">
+                <select id="sortSelect" onchange="sortProducts()" class="border border-gray-300 rounded-lg px-3 py-2">
+                    <option value="default">Sort by</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Customer Rating</option>
+                    <option value="newest">Newest First</option>
+                </select>
+                <div class="flex items-center space-x-2">
+                    <button onclick="toggleView('grid')" id="gridView" class="p-2 bg-blue-600 text-white rounded">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button onclick="toggleView('list')" id="listView" class="p-2 bg-gray-300 text-gray-700 rounded">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Products will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold">Shopping Cart</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <div id="cartItems" class="p-6 flex-1 overflow-y-auto">
+            <p class="text-gray-500 text-center">Your cart is empty</p>
+        </div>
+        <div id="cartFooter" class="p-6 border-t bg-gray-50">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-bold">Total: </span>
+                <span id="cartTotal" class="font-bold text-xl">₹0</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-orange-500 text-white py-3 rounded-lg font-bold hover:bg-orange-600">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Wishlist Modal -->
+    <div id="wishlistModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto">
+                <div class="p-6 border-b">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold">My Wishlist</h3>
+                        <button onclick="toggleWishlist()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="wishlistItems" class="p-6">
+                    <p class="text-gray-500 text-center">Your wishlist is empty</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chat Assistant -->
+    <div id="aiChatBot" class="fixed bottom-6 right-6 z-50">
+        <button onclick="toggleAIChat()" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl ai-chat-bubble">
+            <i class="fas fa-robot text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- AI Chat Window -->
+    <div id="aiChatWindow" class="fixed bottom-24 right-6 w-80 bg-white rounded-lg shadow-2xl hidden z-50 slide-in-right">
+        <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-t-lg">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold">🤖 AI Shopping Assistant</h3>
+                <button onclick="toggleAIChat()" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div id="aiChatMessages" class="h-64 overflow-y-auto p-4 space-y-3">
+            <div class="bg-gray-100 p-3 rounded-lg">
+                <p class="text-sm">👋 Hi! I'm your AI shopping assistant. I can help you find products, compare prices, and answer questions!</p>
+            </div>
+        </div>
+        <div class="p-4 border-t">
+            <div class="flex space-x-2">
+                <input type="text" id="aiChatInput" placeholder="Ask me anything..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                <button onclick="sendAIMessage()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-md w-full">
+                <!-- Login Form -->
+                <div id="loginForm" class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Login to PrimeKart</h3>
+                        <button onclick="toggleLogin()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <input type="email" id="loginEmail" placeholder="Enter Email/Mobile number" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <input type="password" id="loginPassword" placeholder="Enter Password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <button onclick="loginUser()" class="w-full bg-orange-500 text-white py-3 rounded-lg font-bold hover:bg-orange-600">Login</button>
+                        <div class="text-center">
+                            <a href="#" class="text-blue-600 hover:underline">Forgot Password?</a>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-gray-600">New to PrimeKart? </span>
+                            <button onclick="showSignupForm()" class="text-blue-600 hover:underline font-bold">Create account</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signupForm" class="p-6 hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Create Account</h3>
+                        <button onclick="toggleLogin()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <input type="text" id="signupName" placeholder="Full Name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <input type="email" id="signupEmail" placeholder="Email Address" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <input type="tel" id="signupMobile" placeholder="Mobile Number (10 digits)" maxlength="10" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <input type="password" id="signupPassword" placeholder="Create Password (min 6 characters)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                        <button onclick="signupUser()" class="w-full bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600">Create Account</button>
+                        <div class="text-center">
+                            <span class="text-gray-600">Already have an account? </span>
+                            <button onclick="showLoginForm()" class="text-blue-600 hover:underline font-bold">Login</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OTP Verification Form -->
+                <div id="otpForm" class="p-6 hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Verify OTP</h3>
+                        <button onclick="toggleLogin()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-4">📱</div>
+                        <p class="text-gray-600">We've sent a 6-digit OTP to</p>
+                        <p class="font-bold text-blue-600" id="otpMobileNumber">+91 XXXXXXXXXX</p>
+                        <p class="text-sm text-red-600 mt-2" id="otpTimer">OTP expires in 5:00</p>
+                    </div>
+                    <div class="flex justify-center space-x-2 mb-6">
+                        <input type="text" id="otp1" maxlength="1" class="w-12 h-12 text-center border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-xl font-bold">
+                        <input type="text" id="otp2" maxlength="1" class="w-12 h-12 text-center border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-xl font-bold">
+                        <input type="text" id="otp3" maxlength="1" class="w-12 h-12 text-center border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-xl font-bold">
+                        <input type="text" id="otp4" maxlength="1" class="w-12 h-12 text-center border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-xl font-bold">
+                        <input type="text" id="otp5" maxlength="1" class="w-12 h-12 text-center border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-xl font-bold">
+                        <input type="text" id="otp6" maxlength="1" class="w-12 h-12 text-center border border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-xl font-bold">
+                    </div>
+                    <button onclick="verifyOTP()" class="w-full bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600 mb-4">Verify OTP</button>
+                    <div class="text-center">
+                        <span class="text-gray-600">Didn't receive OTP? </span>
+                        <button onclick="resendOTP()" class="text-blue-600 hover:underline font-bold">Resend</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Footer -->
+    <footer class="bg-gradient-to-r from-gray-900 via-purple-900 to-gray-900 text-white py-16 mt-16 footer-slide-up">
+        <div class="container mx-auto px-4">
+            <!-- Newsletter Section -->
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+                    🚀 Stay Updated with AI-Powered Deals!
+                </h3>
+                <p class="text-gray-300 mb-6">Get personalized recommendations and exclusive offers</p>
+                <div class="flex justify-center max-w-md mx-auto">
+                    <input type="email" placeholder="Enter your email" class="newsletter-input flex-1 px-4 py-3 rounded-l-lg text-gray-900 focus:outline-none">
+                    <button class="bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-3 rounded-r-lg hover:from-purple-700 hover:to-blue-700 transition-all duration-300">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Footer Content -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center mb-4">
+                        <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">PrimeKart</h2>
+                        <span class="text-yellow-400 text-sm ml-2">AI-Powered</span>
+                    </div>
+                    <p class="text-gray-300 mb-4">India's leading AI-powered e-commerce platform. Shop smarter with personalized recommendations and intelligent search.</p>
+                    <div class="flex space-x-4">
+                        <div class="bg-green-600 p-2 rounded-lg">
+                            <i class="fas fa-shield-alt"></i>
+                            <span class="text-xs ml-1">Secure</span>
+                        </div>
+                        <div class="bg-blue-600 p-2 rounded-lg">
+                            <i class="fas fa-truck"></i>
+                            <span class="text-xs ml-1">Fast Delivery</span>
+                        </div>
+                        <div class="bg-purple-600 p-2 rounded-lg">
+                            <i class="fas fa-robot"></i>
+                            <span class="text-xs ml-1">AI-Powered</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-purple-400">About</h4>
+                    <ul class="space-y-3 text-gray-300">
+                        <li><button onclick="showContactModal()" class="footer-link hover:text-purple-400 text-left">Contact Us</button></li>
+                        <li><button onclick="showAboutModal()" class="footer-link hover:text-purple-400 text-left">About Us</button></li>
+                        <li><button onclick="showCareersModal()" class="footer-link hover:text-purple-400 text-left">Careers</button></li>
+                        <li><button onclick="showPressModal()" class="footer-link hover:text-purple-400 text-left">Press</button></li>
+                        <li><button onclick="showWholesaleModal()" class="footer-link hover:text-purple-400 text-left">Wholesale</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-blue-400">Help</h4>
+                    <ul class="space-y-3 text-gray-300">
+                        <li><button onclick="showPaymentModal()" class="footer-link hover:text-blue-400 text-left">Payment Methods</button></li>
+                        <li><button onclick="showShippingModal()" class="footer-link hover:text-blue-400 text-left">Shipping</button></li>
+                        <li><button onclick="showCancellationModal()" class="footer-link hover:text-blue-400 text-left">Cancellation & Returns</button></li>
+                        <li><button onclick="showFAQModal()" class="footer-link hover:text-blue-400 text-left">FAQ</button></li>
+                        <li><button onclick="showReportModal()" class="footer-link hover:text-blue-400 text-left">Report Infringement</button></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4 text-green-400">Consumer Policy</h4>
+                    <ul class="space-y-3 text-gray-300">
+                        <li><button onclick="showReturnPolicyModal()" class="footer-link hover:text-green-400 text-left">Return Policy</button></li>
+                        <li><button onclick="showTermsModal()" class="footer-link hover:text-green-400 text-left">Terms Of Use</button></li>
+                        <li><button onclick="showSecurityModal()" class="footer-link hover:text-green-400 text-left">Security</button></li>
+                        <li><button onclick="showPrivacyModal()" class="footer-link hover:text-green-400 text-left">Privacy</button></li>
+                        <li><button onclick="showGrievanceModal()" class="footer-link hover:text-green-400 text-left">Grievance Redressal</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Social Media & Apps -->
+            <div class="flex flex-col md:flex-row justify-between items-center border-t border-gray-700 pt-8">
+                <div class="flex items-center space-x-6 mb-4 md:mb-0">
+                    <span class="text-gray-400">Follow Mr. Rahul Pandit:</span>
+                    <a href="https://www.facebook.com/rahulpandit" target="_blank" class="social-icon text-2xl hover:text-blue-500"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.twitter.com/rahulpandit" target="_blank" class="social-icon text-2xl hover:text-blue-400"><i class="fab fa-twitter"></i></a>
+                    <a href="https://www.instagram.com/rahulpandit" target="_blank" class="social-icon text-2xl hover:text-pink-400"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/@rahulpandit" target="_blank" class="social-icon text-2xl hover:text-red-500"><i class="fab fa-youtube"></i></a>
+                    <a href="https://www.linkedin.com/in/mr-rahul-pandit-829226262" target="_blank" class="social-icon text-2xl hover:text-blue-600"><i class="fab fa-linkedin"></i></a>
+                    <a href="mailto:Rahulpandit.vgu2025@gmail.com" class="social-icon text-2xl hover:text-red-400"><i class="fas fa-envelope"></i></a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-400">Download App:</span>
+                    <button class="bg-black px-4 py-2 rounded-lg flex items-center space-x-2 hover:bg-gray-800 transition-colors">
+                        <i class="fab fa-google-play text-green-400"></i>
+                        <div class="text-left">
+                            <div class="text-xs text-gray-400">GET IT ON</div>
+                            <div class="text-sm font-bold">Google Play</div>
+                        </div>
+                    </button>
+                    <button class="bg-black px-4 py-2 rounded-lg flex items-center space-x-2 hover:bg-gray-800 transition-colors">
+                        <i class="fab fa-apple text-white"></i>
+                        <div class="text-left">
+                            <div class="text-xs text-gray-400">Download on the</div>
+                            <div class="text-sm font-bold">App Store</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright -->
+            <div class="text-center mt-8 pt-8 border-t border-gray-700">
+                <div class="flex flex-col md:flex-row justify-between items-center text-gray-400">
+                    <p>&copy; 2024 PrimeKart Private Limited. All rights reserved.</p>
+                    <div class="flex space-x-6 mt-4 md:mt-0">
+                        <span>🏆 Best E-commerce Platform 2024</span>
+                        <span>⭐ 4.8/5 Customer Rating</span>
+                        <span>🚀 AI-Powered Shopping</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- About Us Modal -->
+    <div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-4xl w-full max-h-96 overflow-y-auto">
+                <div class="p-6 border-b bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-t-lg">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold">About PrimeKart</h3>
+                            <p class="text-blue-100">Mr. Rahul Pandit – Founder & CEO of PrimeKart | Full-Stack Developer | Entrepreneur & Innovator</p>
+                        </div>
+                        <button onclick="toggleAboutModal()" class="text-white hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3 text-center">
+                            <div class="w-32 h-32 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-4xl font-bold">
+                                RP
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">Mr. Rahul Pandit</h4>
+                            <p class="text-purple-600 font-semibold">Founder & CEO</p>
+                            <p class="text-gray-600">Full-Stack Developer</p>
+                            <div class="flex justify-center space-x-3 mt-4">
+                                <div class="bg-blue-100 p-2 rounded-lg">
+                                    <i class="fas fa-code text-blue-600"></i>
+                                </div>
+                                <div class="bg-purple-100 p-2 rounded-lg">
+                                    <i class="fas fa-rocket text-purple-600"></i>
+                                </div>
+                                <div class="bg-green-100 p-2 rounded-lg">
+                                    <i class="fas fa-lightbulb text-green-600"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3">
+                            <div class="prose max-w-none">
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    <strong>Mr. Rahul Pandit</strong> is an Indian entrepreneur, Full-Stack Developer, and the Founder & CEO of PrimeKart, a modern e-commerce platform built to redefine the online shopping experience. He is widely recognized for his ability to combine technical expertise with entrepreneurial vision, creating platforms that are both innovative and customer-focused.
+                                </p>
+                                
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    Rahul began his journey in the field of Computer Science and Web Development, where he mastered the art of building end-to-end solutions. As a Full-Stack Developer, he works across the entire technology spectrum — from frontend design using <span class="bg-blue-100 px-2 py-1 rounded text-blue-800">HTML, CSS, JavaScript, React, and Tailwind CSS</span> to backend systems with <span class="bg-green-100 px-2 py-1 rounded text-green-800">Node.js, PHP, Express</span>, and database management through <span class="bg-purple-100 px-2 py-1 rounded text-purple-800">MySQL and MongoDB</span>. His expertise also includes API integration, secure authentication, payment gateway development, and cloud deployment.
+                                </p>
+                                
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    With this technical foundation, Rahul founded <strong>PrimeKart</strong>, a professional e-commerce brand that focuses on trust, innovation, and customer satisfaction. Under his leadership, PrimeKart is envisioned not just as an online shopping platform but as a digital ecosystem that delivers premium quality products, smooth navigation, fast transactions, and a secure shopping experience.
+                                </p>
+                                
+                                <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg mb-4">
+                                    <p class="text-gray-800 font-medium italic">
+                                        "Technology should inspire, empower, and improve lives."
+                                    </p>
+                                    <p class="text-sm text-gray-600 mt-2">— Rahul Pandit's Philosophy</p>
+                                </div>
+                                
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    Guided by this belief, he continues to expand PrimeKart with a mission to create a global brand that values innovation, design, and customer trust. Today, Mr. Rahul Pandit stands as a visionary entrepreneur and technologist, committed to building solutions that set new benchmarks in the digital world. His journey reflects a balance of creativity, leadership, and innovation, making him a true example of the modern tech-driven entrepreneur.
+                                </p>
+                                
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                                    <div class="text-center p-3 bg-blue-50 rounded-lg">
+                                        <div class="text-2xl font-bold text-blue-600">5+</div>
+                                        <div class="text-sm text-gray-600">Years Experience</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-purple-50 rounded-lg">
+                                        <div class="text-2xl font-bold text-purple-600">10+</div>
+                                        <div class="text-sm text-gray-600">Technologies</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-green-50 rounded-lg">
+                                        <div class="text-2xl font-bold text-green-600">100+</div>
+                                        <div class="text-sm text-gray-600">Projects</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-orange-50 rounded-lg">
+                                        <div class="text-2xl font-bold text-orange-600">1</div>
+                                        <div class="text-sm text-gray-600">Vision</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-2xl w-full">
+                <div class="p-6 border-b bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-t-lg">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold">Contact Mr. Rahul Pandit</h3>
+                        <button onclick="toggleContactModal()" class="text-white hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-lg font-bold mb-4">Get in Touch</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-envelope text-blue-600"></i>
+                                    <div>
+                                        <p class="font-semibold">Email</p>
+                                        <p class="text-gray-600">Rahulpandit.vgu2025@gmail.com</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-phone text-green-600"></i>
+                                    <div>
+                                        <p class="font-semibold">Mobile</p>
+                                        <p class="text-gray-600">+91 6200580619</p>
+                                        <p class="text-gray-600">+91 7484803176</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <i class="fab fa-linkedin text-blue-700"></i>
+                                    <div>
+                                        <p class="font-semibold">LinkedIn</p>
+                                        <a href="https://www.linkedin.com/in/mr-rahul-pandit-829226262" target="_blank" class="text-blue-600 hover:underline">Connect on LinkedIn</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold mb-4">Payment Details</h4>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="space-y-2">
+                                    <p><span class="font-semibold">Account Holder:</span> Mr. Rahul Pandit</p>
+                                    <p><span class="font-semibold">Bank:</span> Punjab National Bank</p>
+                                    <p><span class="font-semibold">IFSC Code:</span> PUNB0499200</p>
+                                    <p><span class="font-semibold">MICR Code:</span> 843024002</p>
+                                </div>
+                                <div class="mt-4 p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                                    <p class="text-sm text-blue-800">
+                                        <i class="fas fa-info-circle mr-2"></i>
+                                        For business inquiries and payments, please use the above details.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Methods Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-3xl w-full max-h-96 overflow-y-auto">
+                <div class="p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-t-lg">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold">Payment Methods</h3>
+                        <button onclick="togglePaymentModal()" class="text-white hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-lg font-bold mb-4">Accepted Payment Methods</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-3 p-3 border rounded-lg">
+                                    <i class="fas fa-credit-card text-blue-600 text-2xl"></i>
+                                    <div>
+                                        <p class="font-semibold">Credit/Debit Cards</p>
+                                        <p class="text-sm text-gray-600">Visa, MasterCard, RuPay, American Express</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3 p-3 border rounded-lg">
+                                    <i class="fas fa-mobile-alt text-purple-600 text-2xl"></i>
+                                    <div>
+                                        <p class="font-semibold">UPI Payments</p>
+                                        <p class="text-sm text-gray-600">PhonePe, Google Pay, Paytm, BHIM</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3 p-3 border rounded-lg">
+                                    <i class="fas fa-university text-green-600 text-2xl"></i>
+                                    <div>
+                                        <p class="font-semibold">Net Banking</p>
+                                        <p class="text-sm text-gray-600">All major banks supported</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3 p-3 border rounded-lg">
+                                    <i class="fas fa-wallet text-orange-600 text-2xl"></i>
+                                    <div>
+                                        <p class="font-semibold">Digital Wallets</p>
+                                        <p class="text-sm text-gray-600">Paytm, PhonePe, Amazon Pay</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold mb-4">Direct Bank Transfer</h4>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="space-y-2">
+                                    <p><span class="font-semibold">Account Holder:</span> Mr. Rahul Pandit</p>
+                                    <p><span class="font-semibold">Bank:</span> Punjab National Bank</p>
+                                    <p><span class="font-semibold">IFSC Code:</span> PUNB0499200</p>
+                                    <p><span class="font-semibold">MICR Code:</span> 843024002</p>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="bg-white p-4 rounded border-2 border-dashed border-gray-300 text-center">
+                                        <i class="fas fa-qrcode text-4xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm text-gray-600">QR Code Scanner</p>
+                                        <p class="text-xs text-gray-500">Scan to pay directly</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 p-3 bg-green-50 rounded border-l-4 border-green-500">
+                                <p class="text-sm text-green-800">
+                                    <i class="fas fa-shield-alt mr-2"></i>
+                                    All payments are secured with 256-bit SSL encryption
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminPanel" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-6xl w-full max-h-96 overflow-y-auto">
+                <div class="p-6 border-b bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-t-lg">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold">Admin Panel - Product Management</h3>
+                        <button onclick="toggleAdminPanel()" class="text-white hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Add Product Form -->
+                        <div>
+                            <h4 class="text-lg font-bold mb-4">Add New Product</h4>
+                            <form id="addProductForm" class="space-y-4">
+                                <input type="text" id="productName" placeholder="Product Name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <input type="number" id="productPrice" placeholder="Price (₹)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <input type="number" id="productOriginalPrice" placeholder="Original Price (₹)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <select id="productCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                    <option value="">Select Category</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="fashion">Fashion</option>
+                                    <option value="home">Home & Kitchen</option>
+                                    <option value="books">Books</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="beauty">Beauty</option>
+                                </select>
+                                <input type="url" id="productImage" placeholder="Product Image URL" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <textarea id="productDescription" placeholder="Product Description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"></textarea>
+                                <input type="number" id="productRating" placeholder="Rating (1-5)" min="1" max="5" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <input type="number" id="productReviews" placeholder="Number of Reviews" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                                <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-bold hover:bg-purple-700">
+                                    <i class="fas fa-plus mr-2"></i>Add Product
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Product Management -->
+                        <div>
+                            <h4 class="text-lg font-bold mb-4">Manage Products</h4>
+                            <div id="adminProductList" class="space-y-3 max-h-80 overflow-y-auto">
+                                <!-- Products will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Other Footer Modals (simplified for space) -->
+    <div id="careersModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-2xl w-full">
+                <div class="p-6 border-b bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-t-lg">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold">Careers at PrimeKart</h3>
+                        <button onclick="toggleCareersModal()" class="text-white hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <p class="text-gray-700 mb-4">Join our team and be part of the future of e-commerce!</p>
+                    <div class="space-y-4">
+                        <div class="p-4 border rounded-lg">
+                            <h4 class="font-bold">Full-Stack Developer</h4>
+                            <p class="text-gray-600">Work with cutting-edge technologies</p>
+                        </div>
+                        <div class="p-4 border rounded-lg">
+                            <h4 class="font-bold">UI/UX Designer</h4>
+                            <p class="text-gray-600">Create amazing user experiences</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm text-gray-600">Contact: Rahulpandit.vgu2025@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User authentication system
+        let users = JSON.parse(localStorage.getItem('primeKartUsers') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        let otpData = {};
+        let otpTimer = null;
+
+        // Sample product data with real images
+        const products = [
+            {
+                id: 1,
+                name: "iPhone 15 Pro Max",
+                price: 159900,
+                originalPrice: 179900,
+                rating: 4.5,
+                reviews: 1250,
+                image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=300&h=300&fit=crop",
+                category: "electronics",
+                discount: 11,
+                description: "Latest iPhone with A17 Pro chip"
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S24 Ultra",
+                price: 124999,
+                originalPrice: 139999,
+                rating: 4.4,
+                reviews: 890,
+                image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&h=300&fit=crop",
+                category: "electronics",
+                discount: 11,
+                description: "Flagship Android phone with S Pen"
+            },
+            {
+                id: 3,
+                name: "Nike Air Max 270",
+                price: 12995,
+                originalPrice: 15995,
+                rating: 4.3,
+                reviews: 567,
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&h=300&fit=crop",
+                category: "fashion",
+                discount: 19,
+                description: "Comfortable running shoes"
+            },
+            {
+                id: 4,
+                name: "Sony WH-1000XM5",
+                price: 29990,
+                originalPrice: 34990,
+                rating: 4.6,
+                reviews: 2340,
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop",
+                category: "electronics",
+                discount: 14,
+                description: "Premium noise cancelling headphones"
+            },
+            {
+                id: 5,
+                name: "Levi's 511 Slim Jeans",
+                price: 2999,
+                originalPrice: 4999,
+                rating: 4.2,
+                reviews: 1890,
+                image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=300&h=300&fit=crop",
+                category: "fashion",
+                discount: 40,
+                description: "Classic slim fit jeans"
+            },
+            {
+                id: 6,
+                name: "Instant Pot Duo 7-in-1",
+                price: 8999,
+                originalPrice: 12999,
+                rating: 4.5,
+                reviews: 3456,
+                image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&h=300&fit=crop",
+                category: "home",
+                discount: 31,
+                description: "Multi-use pressure cooker"
+            },
+            {
+                id: 7,
+                name: "The Alchemist Book",
+                price: 299,
+                originalPrice: 399,
+                rating: 4.7,
+                reviews: 12890,
+                image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=300&fit=crop",
+                category: "books",
+                discount: 25,
+                description: "Bestselling novel by Paulo Coelho"
+            },
+            {
+                id: 8,
+                name: "Adidas Football",
+                price: 1299,
+                originalPrice: 1799,
+                rating: 4.4,
+                reviews: 567,
+                image: "https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=300&h=300&fit=crop",
+                category: "sports",
+                discount: 28,
+                description: "Professional quality football"
+            },
+            {
+                id: 9,
+                name: "MacBook Pro M3",
+                price: 199900,
+                originalPrice: 229900,
+                rating: 4.8,
+                reviews: 2890,
+                image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=300&h=300&fit=crop",
+                category: "electronics",
+                discount: 13,
+                description: "Latest MacBook with M3 chip"
+            },
+            {
+                id: 10,
+                name: "Canon EOS R5",
+                price: 349900,
+                originalPrice: 399900,
+                rating: 4.7,
+                reviews: 1567,
+                image: "https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=300&h=300&fit=crop",
+                category: "electronics",
+                discount: 12,
+                description: "Professional mirrorless camera"
+            },
+            {
+                id: 11,
+                name: "Zara Women's Dress",
+                price: 3999,
+                originalPrice: 5999,
+                rating: 4.3,
+                reviews: 890,
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=300&h=300&fit=crop",
+                category: "fashion",
+                discount: 33,
+                description: "Elegant summer dress"
+            },
+            {
+                id: 12,
+                name: "Gaming Chair RGB",
+                price: 15999,
+                originalPrice: 19999,
+                rating: 4.4,
+                reviews: 1234,
+                image: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=300&h=300&fit=crop",
+                category: "home",
+                discount: 20,
+                description: "Ergonomic gaming chair with RGB lighting"
+            }
+        ];
+
+        let cart = [];
+        let wishlist = [];
+        let currentView = 'grid';
+        let currentCategory = 'all';
+        let currentSort = 'default';
+
+        // AI-powered features
+        let aiRecommendations = [];
+        let userPreferences = {
+            categories: [],
+            priceRange: [0, 200000],
+            brands: [],
+            searchHistory: []
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            displayProducts(products);
+            updateCartCount();
+            updateWishlistCount();
+            loadAIRecommendations();
+            setupAISearchSuggestions();
+            updateUserInterface();
+            setupOTPInputs();
+        });
+
+        // Update user interface based on login status
+        function updateUserInterface() {
+            const loginButton = document.querySelector('button[onclick="toggleLogin()"]');
+            if (currentUser) {
+                loginButton.innerHTML = `<i class="fas fa-user-circle"></i> <span>Hi, ${currentUser.name.split(' ')[0]}</span>`;
+                loginButton.onclick = showUserMenu;
+            } else {
+                loginButton.innerHTML = `<i class="fas fa-user"></i> <span>Login</span>`;
+                loginButton.onclick = toggleLogin;
+            }
+        }
+
+        // Show/Hide forms
+        function showSignupForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.remove('hidden');
+            document.getElementById('otpForm').classList.add('hidden');
+        }
+
+        function showLoginForm() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('signupForm').classList.add('hidden');
+            document.getElementById('otpForm').classList.add('hidden');
+        }
+
+        function showOTPForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signupForm').classList.add('hidden');
+            document.getElementById('otpForm').classList.remove('hidden');
+        }
+
+        // Setup OTP inputs
+        function setupOTPInputs() {
+            const otpInputs = document.querySelectorAll('[id^="otp"]');
+            otpInputs.forEach((input, index) => {
+                input.addEventListener('input', function() {
+                    if (this.value.length === 1 && index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                });
+            });
+        }
+
+        // Signup user
+        function signupUser() {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const mobile = document.getElementById('signupMobile').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            if (!name || !email || !mobile || !password || !confirmPassword) {
+                showNotification('Please fill all fields!', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match!', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showNotification('Password must be at least 6 characters!', 'error');
+                return;
+            }
+
+            if (!/^[0-9]{10}$/.test(mobile)) {
+                showNotification('Please enter a valid 10-digit mobile number!', 'error');
+                return;
+            }
+
+            // Check if user already exists
+            if (users.find(user => user.email === email || user.mobile === mobile)) {
+                showNotification('User already exists with this email or mobile!', 'error');
+                return;
+            }
+
+            // Generate and send OTP
+            const otp = Math.floor(100000 + Math.random() * 900000).toString();
+            otpData = {
+                name, email, mobile, password, otp,
+                timestamp: Date.now()
+            };
+
+            document.getElementById('otpMobileNumber').textContent = `+91 ${mobile}`;
+            showOTPForm();
+            startOTPTimer();
+            
+            // Simulate OTP sending
+            showNotification(`📱 OTP sent to ${mobile}: ${otp}`, 'success');
+            console.log(`OTP for ${mobile}: ${otp}`); // For demo purposes
+        }
+
+        // Login user
+        function loginUser() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showNotification('Please fill all fields!', 'error');
+                return;
+            }
+
+            const user = users.find(u => (u.email === email || u.mobile === email) && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateUserInterface();
+                toggleLogin();
+                showNotification(`Welcome back, ${user.name}! 🎉`, 'success');
+            } else {
+                showNotification('Invalid credentials!', 'error');
+            }
+        }
+
+        // Verify OTP
+        function verifyOTP() {
+            const enteredOTP = Array.from({length: 6}, (_, i) => 
+                document.getElementById(`otp${i + 1}`).value
+            ).join('');
+
+            if (enteredOTP.length !== 6) {
+                showNotification('Please enter complete OTP!', 'error');
+                return;
+            }
+
+            if (enteredOTP === otpData.otp) {
+                // Create new user
+                const newUser = {
+                    id: Date.now(),
+                    name: otpData.name,
+                    email: otpData.email,
+                    mobile: otpData.mobile,
+                    password: otpData.password,
+                    joinDate: new Date().toISOString()
+                };
+
+                users.push(newUser);
+                localStorage.setItem('primeKartUsers', JSON.stringify(users));
+                
+                currentUser = newUser;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                updateUserInterface();
+                toggleLogin();
+                clearOTPTimer();
+                showNotification(`🎉 Welcome to PrimeKart, ${newUser.name}!`, 'success');
+            } else {
+                showNotification('Invalid OTP! Please try again.', 'error');
+            }
+        }
+
+        // Resend OTP
+        function resendOTP() {
+            if (!otpData.mobile) return;
+            
+            const newOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            otpData.otp = newOTP;
+            otpData.timestamp = Date.now();
+            
+            startOTPTimer();
+            showNotification(`📱 New OTP sent: ${newOTP}`, 'success');
+            console.log(`New OTP for ${otpData.mobile}: ${newOTP}`);
+        }
+
+        // Start OTP timer
+        function startOTPTimer() {
+            clearOTPTimer();
+            let timeLeft = 300; // 5 minutes
+            const timerElement = document.getElementById('otpTimer');
+            
+            otpTimer = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `OTP expires in ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearOTPTimer();
+                    timerElement.textContent = 'OTP expired. Please resend.';
+                }
+                timeLeft--;
+            }, 1000);
+        }
+
+        // Clear OTP timer
+        function clearOTPTimer() {
+            if (otpTimer) {
+                clearInterval(otpTimer);
+                otpTimer = null;
+            }
+        }
+
+        // Show user menu (when logged in)
+        function showUserMenu() {
+            // Simple logout for now
+            if (confirm('Do you want to logout?')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                updateUserInterface();
+                showNotification('Logged out successfully!', 'info');
+            }
+        }
+
+        // Show About Modal
+        function showAboutModal() {
+            document.getElementById('aboutModal').classList.remove('hidden');
+        }
+
+        // Toggle About Modal
+        function toggleAboutModal() {
+            document.getElementById('aboutModal').classList.toggle('hidden');
+        }
+
+        // AI Search Suggestions
+        function setupAISearchSuggestions() {
+            const searchInput = document.getElementById('searchInput');
+            const suggestionsDiv = document.getElementById('aiSuggestions');
+
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                if (query.length > 2) {
+                    const suggestions = generateAISuggestions(query);
+                    displaySuggestions(suggestions);
+                } else {
+                    suggestionsDiv.classList.add('hidden');
+                }
+            });
+        }
+
+        // Generate AI-powered search suggestions
+        function generateAISuggestions(query) {
+            const suggestions = [];
+            
+            // Smart suggestions based on query
+            if (query.includes('phone') || query.includes('mobile')) {
+                suggestions.push('📱 Best smartphones under ₹50,000', '📱 Latest iPhone models', '📱 Android phones with best camera');
+            }
+            if (query.includes('laptop') || query.includes('computer')) {
+                suggestions.push('💻 Gaming laptops', '💻 Business laptops', '💻 Budget laptops under ₹40,000');
+            }
+            if (query.includes('fashion') || query.includes('clothes')) {
+                suggestions.push('👕 Trending fashion', '👖 Men\'s clothing', '👗 Women\'s wear');
+            }
+            if (query.includes('cheap') || query.includes('budget')) {
+                suggestions.push('💰 Budget-friendly products', '💰 Best deals under ₹1000', '💰 Clearance sale items');
+            }
+
+            // Add general AI suggestions
+            suggestions.push(`🔍 Search for "${query}"`, `🤖 AI recommendations for "${query}"`);
+            
+            return suggestions.slice(0, 5);
+        }
+
+        // Display search suggestions
+        function displaySuggestions(suggestions) {
+            const suggestionsDiv = document.getElementById('aiSuggestions');
+            suggestionsDiv.innerHTML = suggestions.map(suggestion => 
+                `<div class="p-3 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0" onclick="selectSuggestion('${suggestion.replace(/[🔍🤖📱💻👕👖👗💰]/g, '').trim()}')">${suggestion}</div>`
+            ).join('');
+            suggestionsDiv.classList.remove('hidden');
+        }
+
+        // Select suggestion
+        function selectSuggestion(suggestion) {
+            document.getElementById('searchInput').value = suggestion;
+            document.getElementById('aiSuggestions').classList.add('hidden');
+            aiSearch();
+        }
+
+        // Display products
+        function displayProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            productsToShow.forEach(product => {
+                const productCard = createProductCard(product);
+                grid.appendChild(productCard);
+            });
+        }
+
+        // Create product card
+        function createProductCard(product) {
+            const div = document.createElement('div');
+            div.className = 'product-card bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-all duration-300';
+            
+            const isInWishlist = wishlist.some(item => item.id === product.id);
+            const heartClass = isInWishlist ? 'fas fa-heart text-red-500' : 'far fa-heart text-gray-400';
+
+            div.innerHTML = `
+                <div class="relative">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover bg-gray-50" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0xNTAgMTAwQzEyNy45MSAxMDAgMTEwIDExNy45MSAxMTAgMTQwQzExMCAxNjIuMDkgMTI3LjkxIDE4MCAxNTAgMTgwQzE3Mi4wOSAxODAgMTkwIDE2Mi4wOSAxOTAgMTQwQzE5MCAxMTcuOTEgMTcyLjA5IDEwMCAxNTAgMTAwWiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTMwIDEyMEgxNzBWMTYwSDEzMFYxMjBaIiBmaWxsPSIjRjNGNEY2Ii8+CjwvZz4KPC9zdmc+'; this.alt='Product image not available';">
+                    <div class="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">
+                        ${product.discount}% OFF
+                    </div>
+                    <button onclick="toggleWishlistItem(${product.id})" class="absolute top-2 right-2 p-2 bg-white rounded-full shadow-md hover:shadow-lg">
+                        <i class="${heartClass}"></i>
+                    </button>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-2 line-clamp-2">${product.name}</h3>
+                    <p class="text-gray-600 text-sm mb-2">${product.description}</p>
+                    <div class="flex items-center mb-2">
+                        <div class="flex text-yellow-400">
+                            ${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5-Math.floor(product.rating))}
+                        </div>
+                        <span class="text-sm text-gray-600 ml-2">(${product.reviews})</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-2xl font-bold text-green-600">₹${product.price.toLocaleString()}</span>
+                            <span class="text-sm text-gray-500 line-through ml-2">₹${product.originalPrice.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <button onclick="addToCart(${product.id})" class="w-full bg-orange-500 text-white py-2 rounded-lg font-semibold hover:bg-orange-600 transition-colors">
+                        Add to Cart
+                    </button>
+                </div>
+            `;
+            return div;
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({...product, quantity: 1});
+            }
+
+            updateCartCount();
+            updateCartDisplay();
+            showNotification('Product added to cart!', 'success');
+        }
+
+        // Toggle wishlist item
+        function toggleWishlistItem(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingIndex = wishlist.findIndex(item => item.id === productId);
+
+            if (existingIndex > -1) {
+                wishlist.splice(existingIndex, 1);
+                showNotification('Removed from wishlist', 'info');
+            } else {
+                wishlist.push(product);
+                showNotification('Added to wishlist!', 'success');
+            }
+
+            updateWishlistCount();
+            updateWishlistDisplay();
+            displayProducts(getFilteredProducts());
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            const badge = document.getElementById('cartCount');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Update wishlist count
+        function updateWishlistCount() {
+            const count = wishlist.length;
+            const badge = document.getElementById('wishlistCount');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center">Your cart is empty</p>';
+                cartTotal.textContent = '₹0';
+                return;
+            }
+
+            let total = 0;
+            cartItems.innerHTML = cart.map(item => {
+                total += item.price * item.quantity;
+                return `
+                    <div class="flex items-center justify-between border-b pb-4 mb-4">
+                        <div class="flex items-center">
+                            <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded mr-3" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yNCAyMEMyMS43OSAyMCAyMCAyMS43OSAyMCAyNEMyMCAyNi4yMSAyMS43OSAyOCAyNCAyOEMyNi4yMSAyOCAyOCAyNi4yMSAyOCAyNEMyOCAyMS43OSAyNi4yMSAyMCAyNCAyMFoiIGZpbGw9IiM5Q0EzQUYiLz4KPHBhdGggZD0iTTIwIDIySDE2VjI2SDIwVjIyWiIgZmlsbD0iI0YzRjRGNiIvPgo8L3N2Zz4K'; this.alt='Product image';">
+                            <div>
+                                <h4 class="font-semibold">${item.name}</h4>
+                                <p class="text-green-600 font-bold">₹${item.price.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="bg-gray-200 px-2 py-1 rounded">-</button>
+                            <span class="px-3">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="bg-gray-200 px-2 py-1 rounded">+</button>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 ml-2">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            cartTotal.textContent = `₹${total.toLocaleString()}`;
+        }
+
+        // Update wishlist display
+        function updateWishlistDisplay() {
+            const wishlistItems = document.getElementById('wishlistItems');
+
+            if (wishlist.length === 0) {
+                wishlistItems.innerHTML = '<p class="text-gray-500 text-center">Your wishlist is empty</p>';
+                return;
+            }
+
+            wishlistItems.innerHTML = wishlist.map(item => `
+                <div class="flex items-center justify-between border-b pb-4 mb-4">
+                    <div class="flex items-center">
+                        <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded mr-3" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yNCAyMEMyMS43OSAyMCAyMCAyMS43OSAyMCAyNEMyMCAyNi4yMSAyMS43OSAyOCAyNCAyOEMyNi4yMSAyOCAyOCAyNi4yMSAyOCAyNEMyOCAyMS43OSAyNi4yMSAyMCAyNCAyMFoiIGZpbGw9IiM5Q0EzQUYiLz4KPHBhdGggZD0iTTIwIDIySDE2VjI2SDIwVjIyWiIgZmlsbD0iI0YzRjRGNiIvPgo8L3N2Zz4K'; this.alt='Product image';">
+                        <div>
+                            <h4 class="font-semibold">${item.name}</h4>
+                            <p class="text-green-600 font-bold">₹${item.price.toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="addToCart(${item.id})" class="bg-orange-500 text-white px-3 py-1 rounded text-sm">Add to Cart</button>
+                        <button onclick="toggleWishlistItem(${item.id})" class="text-red-500">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update quantity
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartCount();
+                    updateCartDisplay();
+                }
+            }
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartCount();
+            updateCartDisplay();
+            showNotification('Item removed from cart', 'info');
+        }
+
+        // Toggle cart sidebar
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            sidebar.classList.toggle('translate-x-full');
+            updateCartDisplay();
+        }
+
+        // Toggle wishlist modal
+        function toggleWishlist() {
+            const modal = document.getElementById('wishlistModal');
+            modal.classList.toggle('hidden');
+            updateWishlistDisplay();
+        }
+
+        // Toggle login modal
+        function toggleLogin() {
+            const modal = document.getElementById('loginModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Filter by category
+        function filterByCategory(category) {
+            currentCategory = category;
+            const filtered = getFilteredProducts();
+            displayProducts(filtered);
+        }
+
+        // Get filtered products
+        function getFilteredProducts() {
+            let filtered = products;
+            
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(product => product.category === currentCategory);
+            }
+
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (searchTerm) {
+                filtered = filtered.filter(product => 
+                    product.name.toLowerCase().includes(searchTerm) ||
+                    product.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            return sortProducts(filtered);
+        }
+
+        // Search products
+        function searchProducts() {
+            const filtered = getFilteredProducts();
+            displayProducts(filtered);
+        }
+
+        // Sort products
+        function sortProducts(productsToSort = null) {
+            const sortValue = document.getElementById('sortSelect').value;
+            const products = productsToSort || getFilteredProducts();
+
+            switch(sortValue) {
+                case 'price-low':
+                    return products.sort((a, b) => a.price - b.price);
+                case 'price-high':
+                    return products.sort((a, b) => b.price - a.price);
+                case 'rating':
+                    return products.sort((a, b) => b.rating - a.rating);
+                case 'newest':
+                    return products.sort((a, b) => b.id - a.id);
+                default:
+                    return products;
+            }
+        }
+
+        // Toggle view
+        function toggleView(view) {
+            currentView = view;
+            const gridBtn = document.getElementById('gridView');
+            const listBtn = document.getElementById('listView');
+            const grid = document.getElementById('productsGrid');
+
+            if (view === 'grid') {
+                gridBtn.className = 'p-2 bg-blue-600 text-white rounded';
+                listBtn.className = 'p-2 bg-gray-300 text-gray-700 rounded';
+                grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6';
+            } else {
+                listBtn.className = 'p-2 bg-blue-600 text-white rounded';
+                gridBtn.className = 'p-2 bg-gray-300 text-gray-700 rounded';
+                grid.className = 'space-y-4';
+            }
+        }
+
+        // Checkout function
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty!', 'error');
+                return;
+            }
+            showNotification('Redirecting to checkout...', 'success');
+            // In a real app, this would redirect to checkout page
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProducts();
+            }
+        });
+
+        // AI-powered search
+        function aiSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            userPreferences.searchHistory.push(query);
+            
+            showNotification('🤖 AI is analyzing your search...', 'info');
+            
+            // Simulate AI processing
+            setTimeout(() => {
+                let filtered = products;
+                
+                // Smart search logic
+                if (query.includes('best') || query.includes('top')) {
+                    filtered = filtered.sort((a, b) => b.rating - a.rating);
+                }
+                if (query.includes('cheap') || query.includes('budget')) {
+                    filtered = filtered.sort((a, b) => a.price - b.price);
+                }
+                if (query.includes('under')) {
+                    const priceMatch = query.match(/under\s*₹?(\d+)/);
+                    if (priceMatch) {
+                        const maxPrice = parseInt(priceMatch[1]) * (priceMatch[1].length <= 2 ? 1000 : 1);
+                        filtered = filtered.filter(p => p.price <= maxPrice);
+                    }
+                }
+                
+                // Regular search
+                filtered = filtered.filter(product => 
+                    product.name.toLowerCase().includes(query) ||
+                    product.description.toLowerCase().includes(query) ||
+                    product.category.toLowerCase().includes(query)
+                );
+                
+                displayProducts(filtered);
+                showNotification(`🎯 Found ${filtered.length} AI-curated results!`, 'success');
+            }, 1000);
+        }
+
+        // Load AI Recommendations
+        function loadAIRecommendations() {
+            // Simulate AI recommendation algorithm
+            const recommended = [...products]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 6)
+                .map(product => ({...product, aiScore: Math.random() * 100}));
+            
+            aiRecommendations = recommended;
+            displayAIRecommendations();
+        }
+
+        // Display AI Recommendations
+        function displayAIRecommendations() {
+            const container = document.getElementById('aiRecommendations');
+            container.innerHTML = aiRecommendations.map(product => `
+                <div class="flex-shrink-0 w-64 bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-all duration-300">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-cover rounded-lg mb-3" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0xNTAgMTAwQzEyNy45MSAxMDAgMTEwIDExNy45MSAxMTAgMTQwQzExMCAxNjIuMDkgMTI3LjkxIDE4MCAxNTAgMTgwQzE3Mi4wOSAxODAgMTkwIDE2Mi4wOSAxOTAgMTQwQzE5MCAxMTcuOTEgMTcyLjA5IDEwMCAxNTAgMTAwWiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTMwIDEyMEgxNzBWMTYwSDEzMFYxMjBaIiBmaWxsPSIjRjNGNEY2Ii8+CjwvZz4KPC9zdmc+'; this.alt='Product image not available';">
+                    <h4 class="font-semibold text-sm mb-2 line-clamp-2">${product.name}</h4>
+                    <div class="flex items-center mb-2">
+                        <div class="flex text-yellow-400 text-sm">
+                            ${'★'.repeat(Math.floor(product.rating))}
+                        </div>
+                        <span class="text-xs text-gray-600 ml-1">(${product.reviews})</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-lg font-bold text-green-600">₹${product.price.toLocaleString()}</span>
+                        <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full">
+                            🤖 ${Math.floor(product.aiScore)}% match
+                        </span>
+                    </div>
+                    <button onclick="addToCart(${product.id})" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-2 rounded-lg text-sm font-semibold hover:from-purple-700 hover:to-blue-700">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Refresh AI Recommendations
+        function refreshAIRecommendations() {
+            showNotification('🤖 AI is finding new recommendations...', 'info');
+            setTimeout(() => {
+                loadAIRecommendations();
+                showNotification('✨ Fresh AI recommendations loaded!', 'success');
+            }, 1500);
+        }
+
+        // Toggle AI Chat
+        function toggleAIChat() {
+            const chatWindow = document.getElementById('aiChatWindow');
+            chatWindow.classList.toggle('hidden');
+        }
+
+        // Send AI Message
+        function sendAIMessage() {
+            const input = document.getElementById('aiChatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messagesContainer = document.getElementById('aiChatMessages');
+            
+            // Add user message
+            messagesContainer.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="bg-purple-600 text-white p-3 rounded-lg max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                </div>
+            `;
+
+            input.value = '';
+            
+            // Add AI thinking indicator
+            messagesContainer.innerHTML += `
+                <div class="bg-gray-100 p-3 rounded-lg">
+                    <div class="ai-loading"></div>
+                    <span class="text-sm text-gray-600 ml-2">AI is thinking...</span>
+                </div>
+            `;
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Simulate AI response
+            setTimeout(() => {
+                const lastMessage = messagesContainer.lastElementChild;
+                lastMessage.remove();
+                
+                const aiResponse = generateAIResponse(message);
+                messagesContainer.innerHTML += `
+                    <div class="bg-gray-100 p-3 rounded-lg">
+                        <p class="text-sm">${aiResponse}</p>
+                    </div>
+                `;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 2000);
+        }
+
+        // Generate AI Response
+        function generateAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('recommend') || lowerMessage.includes('suggest')) {
+                return "🤖 Based on your browsing history, I recommend checking out our electronics section! We have great deals on smartphones and laptops. Would you like me to show you specific products?";
+            }
+            if (lowerMessage.includes('price') || lowerMessage.includes('cost')) {
+                return "💰 I can help you find products within your budget! What's your price range? I can also notify you about upcoming sales and discounts.";
+            }
+            if (lowerMessage.includes('delivery') || lowerMessage.includes('shipping')) {
+                return "🚚 We offer free delivery on orders above ₹499! Express delivery is available in major cities within 24 hours. Would you like to check delivery options for your area?";
+            }
+            if (lowerMessage.includes('return') || lowerMessage.includes('exchange')) {
+                return "🔄 We have a hassle-free 30-day return policy! You can return or exchange most items. Would you like me to explain the return process for a specific product?";
+            }
+            if (lowerMessage.includes('compare')) {
+                return "⚖️ I can help you compare products! Just tell me which items you're considering, and I'll show you a detailed comparison of features, prices, and ratings.";
+            }
+            if (lowerMessage.includes('payment') || lowerMessage.includes('pay')) {
+                return "💳 We accept all major payment methods including UPI, Credit/Debit cards, Net Banking, and Digital Wallets. For direct transfer, use Account: Mr. Rahul Pandit, IFSC: PUNB0499200. All payments are 100% secure!";
+            }
+            if (lowerMessage.includes('contact') || lowerMessage.includes('help') || lowerMessage.includes('support')) {
+                return "📞 Need help? Contact Mr. Rahul Pandit directly:\n📧 Email: Rahulpandit.vgu2025@gmail.com\n📱 Mobile: +91 6200580619 / +91 7484803176\n💼 LinkedIn: linkedin.com/in/mr-rahul-pandit-829226262\nI'm here 24/7 to assist you!";
+            }
+            if (lowerMessage.includes('account') || lowerMessage.includes('bank')) {
+                return "🏦 For direct payments:\n👤 Account Holder: Mr. Rahul Pandit\n🏛️ Bank: Punjab National Bank\n🔢 IFSC Code: PUNB0499200\n📊 MICR Code: 843024002\nAll transactions are secure and verified!";
+            }
+            if (lowerMessage.includes('problem') || lowerMessage.includes('issue') || lowerMessage.includes('complaint')) {
+                return "🛠️ I'm here to solve your problem! Please describe your issue in detail and I'll provide the best solution. For urgent matters, contact Mr. Rahul Pandit directly at +91 6200580619. Your satisfaction is our priority!";
+            }
+            if (lowerMessage.includes('order') || lowerMessage.includes('track')) {
+                return "📦 To track your order or place a new one, I can help you! Please provide your order details or let me know what you'd like to purchase. For order issues, contact our founder directly for immediate resolution.";
+            }
+            
+            return "🤖 I'm here to help with your shopping! I can recommend products, compare prices, check delivery options, explain return policies, provide payment details, and solve any problems. What would you like to know?";
+        }
+
+        // Close modals on outside click
+        document.addEventListener('click', function(e) {
+            const wishlistModal = document.getElementById('wishlistModal');
+            const loginModal = document.getElementById('loginModal');
+            const aiSuggestions = document.getElementById('aiSuggestions');
+            
+            if (e.target === wishlistModal) {
+                toggleWishlist();
+            }
+            if (e.target === loginModal) {
+                toggleLogin();
+            }
+            
+            const aboutModal = document.getElementById('aboutModal');
+            if (e.target === aboutModal) {
+                toggleAboutModal();
+            }
+            
+            if (!e.target.closest('#searchInput') && !e.target.closest('#aiSuggestions')) {
+                aiSuggestions.classList.add('hidden');
+            }
+        });
+
+        // AI Chat Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.target.id === 'aiChatInput' && e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+
+        // Modal toggle functions
+        function toggleContactModal() {
+            document.getElementById('contactModal').classList.toggle('hidden');
+        }
+
+        function showContactModal() {
+            document.getElementById('contactModal').classList.remove('hidden');
+        }
+
+        function togglePaymentModal() {
+            document.getElementById('paymentModal').classList.toggle('hidden');
+        }
+
+        function showPaymentModal() {
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function toggleCareersModal() {
+            document.getElementById('careersModal').classList.toggle('hidden');
+        }
+
+        function showCareersModal() {
+            document.getElementById('careersModal').classList.remove('hidden');
+        }
+
+        function showPressModal() {
+            showNotification('Press inquiries: Contact Rahulpandit.vgu2025@gmail.com', 'info');
+        }
+
+        function showWholesaleModal() {
+            showNotification('Wholesale inquiries: Contact +91 6200580619', 'info');
+        }
+
+        function showShippingModal() {
+            showNotification('Free shipping on orders above ₹499! Express delivery available.', 'info');
+        }
+
+        function showCancellationModal() {
+            showNotification('30-day hassle-free returns & cancellations available!', 'info');
+        }
+
+        function showFAQModal() {
+            showNotification('For FAQ, please contact our AI chatbot or call +91 6200580619', 'info');
+        }
+
+        function showReportModal() {
+            showNotification('Report issues to: Rahulpandit.vgu2025@gmail.com', 'info');
+        }
+
+        function showReturnPolicyModal() {
+            showNotification('30-day return policy. Contact +91 6200580619 for returns.', 'info');
+        }
+
+        function showTermsModal() {
+            showNotification('Terms of Use: Contact Rahulpandit.vgu2025@gmail.com for details', 'info');
+        }
+
+        function showSecurityModal() {
+            showNotification('256-bit SSL encryption. All payments secured by Mr. Rahul Pandit.', 'success');
+        }
+
+        function showPrivacyModal() {
+            showNotification('Privacy Policy: Your data is safe with us. Contact for details.', 'info');
+        }
+
+        function showGrievanceModal() {
+            showNotification('Grievances: Contact Mr. Rahul Pandit at +91 6200580619', 'info');
+        }
+
+        // Admin Panel Functions
+        function toggleAdminPanel() {
+            document.getElementById('adminPanel').classList.toggle('hidden');
+            loadAdminProducts();
+        }
+
+        function loadAdminProducts() {
+            const adminList = document.getElementById('adminProductList');
+            adminList.innerHTML = products.map(product => `
+                <div class="flex items-center justify-between p-3 border rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <img src="${product.image}" alt="${product.name}" class="w-12 h-12 object-cover rounded" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yNCAyMEMyMS43OSAyMCAyMCAyMS43OSAyMCAyNEMyMCAyNi4yMSAyMS43OSAyOCAyNCAyOEMyNi4yMSAyOCAyOCAyNi4yMSAyOCAyNEMyOCAyMS43OSAyNi4yMSAyMCAyNCAyMFoiIGZpbGw9IiM5Q0EzQUYiLz4KPHBhdGggZD0iTTIwIDIySDE2VjI2SDIwVjIyWiIgZmlsbD0iI0YzRjRGNiIvPgo8L3N2Zz4K'; this.alt='Product image';">
+                        <div>
+                            <h5 class="font-semibold">${product.name}</h5>
+                            <p class="text-sm text-gray-600">₹${product.price.toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editProduct(${product.id})" class="text-blue-600 hover:text-blue-800">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add Product Form Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            const addProductForm = document.getElementById('addProductForm');
+            if (addProductForm) {
+                addProductForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    addNewProduct();
+                });
+            }
+        });
+
+        function addNewProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const price = parseInt(document.getElementById('productPrice').value);
+            const originalPrice = parseInt(document.getElementById('productOriginalPrice').value);
+            const category = document.getElementById('productCategory').value;
+            const image = document.getElementById('productImage').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const rating = parseFloat(document.getElementById('productRating').value);
+            const reviews = parseInt(document.getElementById('productReviews').value);
+
+            if (!name || !price || !originalPrice || !category || !image || !description || !rating || !reviews) {
+                showNotification('Please fill all fields!', 'error');
+                return;
+            }
+
+            const newProduct = {
+                id: Date.now(),
+                name,
+                price,
+                originalPrice,
+                category,
+                image,
+                description,
+                rating,
+                reviews,
+                discount: Math.round(((originalPrice - price) / originalPrice) * 100)
+            };
+
+            products.push(newProduct);
+            displayProducts(getFilteredProducts());
+            loadAdminProducts();
+            loadAIRecommendations();
+            
+            // Clear form
+            document.getElementById('addProductForm').reset();
+            showNotification('Product added successfully!', 'success');
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productOriginalPrice').value = product.originalPrice;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productImage').value = product.image;
+                document.getElementById('productDescription').value = product.description;
+                document.getElementById('productRating').value = product.rating;
+                document.getElementById('productReviews').value = product.reviews;
+                
+                // Remove the product temporarily for editing
+                deleteProduct(id);
+                showNotification('Product loaded for editing. Make changes and click Add Product.', 'info');
+            }
+        }
+
+        function deleteProduct(id) {
+            const index = products.findIndex(p => p.id === id);
+            if (index > -1) {
+                products.splice(index, 1);
+                displayProducts(getFilteredProducts());
+                loadAdminProducts();
+                loadAIRecommendations();
+                showNotification('Product deleted successfully!', 'success');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97302af8059a4702',t:'MTc1NTg0MjYxNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
